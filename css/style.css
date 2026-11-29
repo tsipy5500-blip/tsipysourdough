@@ -442,3 +442,9 @@ html.a11y-nomotion [class*="reveal"], html.a11y-nomotion .js [data-reveal] { opa
 @media (prefers-reduced-motion: no-preference) { .popup-card { animation: popup-in .25s ease-out; } @keyframes popup-in { from { opacity: 0; transform: translateY(10px); } } }
 html.a11y-nomotion .popup-card { animation: none; }
 body.popup-open { overflow: hidden; }
+
+/* ---------- שאלות נפוצות ---------- */
+.faq { display: grid; gap: 1.1rem; max-width: 52rem; }
+.faq-item { background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-s); padding: 1.1rem 1.3rem; }
+.faq-item h3 { margin: 0 0 .4rem; font-size: 1.15rem; }
+.faq-item p { margin: 0; max-width: none; }
