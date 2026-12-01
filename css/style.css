@@ -638,3 +638,7 @@ body.search-open-body .to-top { display: none; }
 @media (forced-colors: active) { .search-open, .search-input, .search-card { border: 1px solid ButtonText; } }
 @media print { .search-open, .search-layer { display: none; } }
 .search-input::-webkit-search-cancel-button { display: none; }
+
+/* ---------- תמונות מוצרים ---------- */
+.prod-img { aspect-ratio: 1 / 1; }
+.prod-note { margin: 0 0 .8rem; font-size: .93rem; line-height: 1.5; color: var(--brown-soft); }
