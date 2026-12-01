@@ -287,3 +287,165 @@
     } else { play(); }
   });
 })();
+
+/* ---------- כפתור "חזרה למעלה": מופיע אחרי גלילה ארוכה ---------- */
+(function () {
+  'use strict';
+  var labels = { he: 'חזרה לראש העמוד', en: 'Back to top', fr: 'Retour en haut', es: 'Volver arriba' };
+  var lang = (document.documentElement.lang || 'he').slice(0, 2);
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'to-top';
+  btn.setAttribute('aria-label', labels[lang] || labels.he);
+  btn.hidden = true;
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 14l6-6 6 6"/></svg>';
+  document.body.appendChild(btn);
+  var shown = false;
+  function update() {
+    var show = window.scrollY > Math.max(700, window.innerHeight * 0.9);
+    if (show === shown) { return; }
+    shown = show;
+    if (show) { btn.hidden = false; requestAnimationFrame(function () { btn.classList.add('on'); }); }
+    else { btn.classList.remove('on'); setTimeout(function () { if (!shown) { btn.hidden = true; } }, 250); }
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  btn.addEventListener('click', function () {
+    window.scrollTo({ top: 0 });   /* הגלילה החלקה מוגדרת ב-CSS ומכבדת העדפת "פחות תנועה" */
+    var brand = document.querySelector('.brand');
+    if (brand && brand.focus) { brand.focus({ preventScroll: true }); }
+  });
+  update();
+})();
+
+/* ---------- חיפוש באתר (בתוך האתר, בלי שירות חיצוני) ---------- */
+(function () {
+  'use strict';
+  var wrap = document.querySelector('.site-header .wrap');
+  if (!wrap || !window.fetch) { return; }
+  var T = {
+    he: { open: 'חיפוש באתר', title: 'חיפוש באתר', ph: 'מה מחפשים? למשל: חלה, סדנה, גרנולה', close: 'סגירה', none: 'לא נמצאו תוצאות. נסו מילה אחרת או קצרה יותר.', hint: 'כתבו לפחות שתי אותיות', count: function (n) { return n === 1 ? 'נמצאה תוצאה אחת' : 'נמצאו ' + n + ' תוצאות'; } },
+    en: { open: 'Search the site', title: 'Search the site', ph: 'What are you looking for? e.g. challah, workshop', close: 'Close', none: 'No results. Try another or a shorter word.', hint: 'Type at least two letters', count: function (n) { return n === 1 ? '1 result' : n + ' results'; } },
+    fr: { open: 'Rechercher sur le site', title: 'Rechercher sur le site', ph: 'Que cherchez-vous ? ex. pain, atelier', close: 'Fermer', none: 'Aucun résultat. Essayez un autre mot, plus court.', hint: 'Saisissez au moins deux lettres', count: function (n) { return n === 1 ? '1 résultat' : n + ' résultats'; } },
+    es: { open: 'Buscar en el sitio', title: 'Buscar en el sitio', ph: '¿Qué busca? p. ej. pan, taller', close: 'Cerrar', none: 'Sin resultados. Pruebe otra palabra, más corta.', hint: 'Escriba al menos dos letras', count: function (n) { return n === 1 ? '1 resultado' : n + ' resultados'; } }
+  };
+  var lang = (document.documentElement.lang || 'he').slice(0, 2);
+  var L = T[lang] || T.he;
+
+  function norm(s) {
+    return String(s).toLowerCase().normalize('NFD')
+      .replace(/[̀-֑ͯ-ׇ]/g, '')       /* ניקוד וסימני הגייה */
+      .replace(/[׳״‘’“”'"״׳]/g, '')
+      .replace(/ß/g, 'ss');
+  }
+
+  var openBtn = document.createElement('button');
+  openBtn.type = 'button';
+  openBtn.className = 'search-open';
+  openBtn.setAttribute('aria-label', L.open);
+  openBtn.setAttribute('aria-haspopup', 'dialog');
+  openBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>';
+  var menuToggle = document.getElementById('menu-toggle');
+  wrap.insertBefore(openBtn, menuToggle || null);
+
+  var box = document.createElement('div');
+  box.className = 'search-layer';
+  box.hidden = true;
+  box.innerHTML =
+    '<div class="search-backdrop" data-close></div>' +
+    '<div class="search-card" role="dialog" aria-modal="true" aria-labelledby="search-title">' +
+      '<div class="search-head"><h2 id="search-title" class="visually-hidden"></h2>' +
+      '<input type="search" id="search-input" class="search-input" autocomplete="off" enterkeyhint="search">' +
+      '<button type="button" class="search-close" data-close></button></div>' +
+      '<p class="search-status" id="search-status" role="status" aria-live="polite"></p>' +
+      '<ul class="search-results" id="search-results"></ul>' +
+    '</div>';
+  document.body.appendChild(box);
+  var input = box.querySelector('#search-input');
+  var list = box.querySelector('#search-results');
+  var status = box.querySelector('#search-status');
+  box.querySelector('#search-title').textContent = L.title;
+  input.placeholder = L.ph;
+  input.setAttribute('aria-label', L.title);
+  var closeBtn = box.querySelector('.search-close');
+  closeBtn.setAttribute('aria-label', L.close);
+  closeBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  var data = null, loading = false;
+  function load(cb) {
+    if (data) { return cb(); }
+    if (loading) { return; }
+    loading = true;
+    fetch('search-index.json').then(function (r) { return r.json(); }).then(function (j) {
+      data = j.map(function (e) { e._t = norm(e.t); e._x = norm(e.x); return e; });
+      loading = false; cb();
+    }).catch(function () { loading = false; status.textContent = L.none; });
+  }
+
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function snippet(e, terms) {
+    var text = e.x || '';
+    if (!text) { return ''; }
+    var nt = norm(text), pos = -1;
+    for (var i = 0; i < terms.length && pos < 0; i++) { pos = nt.indexOf(terms[i]); }
+    var start = Math.max(0, pos - 40);
+    var s = text.slice(start, start + 130);
+    return (start > 0 ? '… ' : '') + esc(s) + (start + 130 < text.length ? ' …' : '');
+  }
+
+  function run() {
+    var q = norm(input.value).trim();
+    list.innerHTML = '';
+    if (q.length < 2) { status.textContent = q.length ? L.hint : ''; return; }
+    var terms = q.split(/\s+/).filter(Boolean);
+    var res = [];
+    data.forEach(function (e) {
+      var score = 0, ok = true;
+      terms.forEach(function (t) {
+        var inT = e._t.indexOf(t) > -1, inX = e._x.indexOf(t) > -1;
+        if (!inT && !inX) { ok = false; }
+        score += (inT ? 10 : 0) + (inX ? 1 : 0);
+      });
+      if (ok) { res.push({ e: e, s: score }); }
+    });
+    res.sort(function (a, b) { return b.s - a.s; });
+    res = res.slice(0, 12);
+    status.textContent = res.length ? L.count(res.length) : L.none;
+    list.innerHTML = res.map(function (r) {
+      return '<li><a href="' + esc(r.e.u) + '"><span class="sr-page">' + esc(r.e.p) + '</span>' +
+        '<span class="sr-title">' + esc(r.e.t) + '</span>' +
+        '<span class="sr-text">' + snippet(r.e, terms) + '</span></a></li>';
+    }).join('');
+  }
+
+  var last = null;
+  function openSearch() {
+    last = document.activeElement;
+    box.hidden = false;
+    document.body.classList.add('search-open-body');
+    load(function () { run(); });
+    input.focus();
+  }
+  function closeSearch() {
+    box.hidden = true;
+    document.body.classList.remove('search-open-body');
+    if (last && last.focus) { last.focus(); }
+  }
+  openBtn.addEventListener('click', openSearch);
+  box.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) { closeSearch(); } });
+  list.addEventListener('click', function (e) { if (e.target.closest('a')) { last = null; closeSearch(); } });
+  input.addEventListener('input', function () { load(run); });
+  box.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeSearch(); return; }
+    var links = Array.prototype.slice.call(list.querySelectorAll('a'));
+    var i = links.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); (links[i + 1] || links[0] || input).focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (i <= 0) { input.focus(); } else { links[i - 1].focus(); } }
+    else if (e.key === 'Tab') {   /* הפוקוס נשאר בתוך החלון */
+      var f = [input, closeBtn].concat(links);
+      var j = f.indexOf(document.activeElement);
+      if (e.shiftKey && j <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && j === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+})();
