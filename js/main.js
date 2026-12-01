@@ -254,3 +254,36 @@
     if (e.key === 'Escape' && !list.hidden) { setOpen(false); btn.focus(); }
   });
 })();
+
+/* ---------- סרטונים: מתנגנים בשקט ובלולאה, עם כפתור עצירה לכל אחד.
+   לא מתנגנים לבד למי שביקש פחות תנועה (בדפדפן או בהתאמות הנגישות של האתר) ---------- */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function noMotion() { return reduce || root.classList.contains('a11y-nomotion'); }
+  var vids = document.querySelectorAll('video[data-video]');
+  Array.prototype.forEach.call(vids, function (v) {
+    var b = v.parentNode.querySelector('.video-toggle');
+    if (!b) { return; }
+    var userPaused = false;
+    function paint() {
+      b.setAttribute('aria-pressed', v.paused ? 'true' : 'false');
+      b.setAttribute('aria-label', v.paused ? b.getAttribute('data-play') : b.getAttribute('data-pause'));
+    }
+    function play() { var p = v.play(); if (p && p.catch) { p.catch(function () { paint(); }); } }
+    b.addEventListener('click', function () { if (v.paused) { userPaused = false; play(); } else { userPaused = true; v.pause(); } });
+    v.addEventListener('play', paint);
+    v.addEventListener('pause', paint);
+    if (noMotion()) { v.pause(); paint(); }
+    else if ('IntersectionObserver' in window) {
+      /* מתנגן רק כשרואים אותו, כדי לא לבזבז סוללה ונתונים */
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { if (!userPaused && !noMotion()) { play(); } }
+          else { v.pause(); }
+        });
+      }, { threshold: 0.25 }).observe(v);
+    } else { play(); }
+  });
+})();
