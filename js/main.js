@@ -131,10 +131,11 @@
   var DISMISS = 'tzipi-popup-dismissed', JOINED = 'tzipi-signup-done', DAYS = 30;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* בלי אחסון, בסדר */ } }
+  var auto = true;   /* האם להקפיץ את החלון לבד */
   if (!preview) {
-    if (get(JOINED)) return;
+    if (get(JOINED)) auto = false;
     var t = parseInt(get(DISMISS) || '0', 10);
-    if (t && Date.now() - t < DAYS * 864e5) return;
+    if (t && Date.now() - t < DAYS * 864e5) auto = false;
   }
 
   var opener = null, shown = false;
@@ -144,6 +145,7 @@
   }
   function close() {
     pop.hidden = true;
+    shown = false;
     document.body.classList.remove('popup-open');
     document.removeEventListener('keydown', onKey);
     if (!get(JOINED)) set(DISMISS, String(Date.now()));
@@ -172,7 +174,7 @@
     var h = document.documentElement.scrollHeight - window.innerHeight;
     if (h > 0 && window.scrollY / h > 0.33) open();
   }
-  pop.addEventListener('click', function (e) { if (e.target === pop || e.target.closest('[data-popup-close]')) close(); });
+  pop.addEventListener('click', function (e) { if (e.target.closest('[data-popup-close]')) close(); });
 
   function say(text, bad) { msg.textContent = text; msg.classList.toggle('bad', !!bad); }
   function done() {
@@ -207,6 +209,48 @@
         .catch(function () { btn.disabled = false; say(form.getAttribute('data-msg-err'), true); });
     });
   }
+  /* קישור קבוע (למשל בתחתית האתר) שפותח את הטופס בכל עת */
+  document.querySelectorAll('[data-open-signup]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (get(JOINED) && !preview) { formView.hidden = true; doneView.hidden = false; }
+      open();
+    });
+  });
   if (preview) { setTimeout(open, 600); }
-  else { setTimeout(open, 15000); window.addEventListener('scroll', onScroll, { passive: true }); }
+  else if (auto) { setTimeout(open, 15000); window.addEventListener('scroll', onScroll, { passive: true }); }
+})();
+
+/* ---------- בחירת שפה: מוצגת השפה הנוכחית בלבד, ובלחיצה נפתחת הרשימה ---------- */
+(function () {
+  'use strict';
+  var nav = document.querySelector('.utility nav');
+  var list = nav && nav.querySelector('.lang-switch');
+  if (!nav || !list) { return; }
+  var cur = list.querySelector('[aria-current]');
+  if (!cur) { return; }
+  var label = nav.getAttribute('aria-label') || '';
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'lang-btn';
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-controls', 'lang-list');
+  btn.setAttribute('aria-label', label + ': ' + cur.textContent.trim());
+  var span = document.createElement('span');
+  span.textContent = cur.textContent.trim();
+  span.setAttribute('lang', cur.getAttribute('lang') || '');
+  btn.appendChild(span);
+  list.id = 'lang-list';
+  list.hidden = true;
+  nav.classList.add('lang-menu');
+  nav.insertBefore(btn, list);
+
+  function setOpen(open) {
+    list.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  btn.addEventListener('click', function () { setOpen(list.hidden); });
+  document.addEventListener('click', function (e) { if (!nav.contains(e.target)) { setOpen(false); } });
+  nav.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !list.hidden) { setOpen(false); btn.focus(); }
+  });
 })();
