@@ -111,36 +111,102 @@
   render();
 })();
 
-/* ---------- פופ אפ: מופיע פעם אחת בכל ביקור, נגיש ממקלדת וקורא מסך ---------- */
+/* ---------- טופס הרשמה לעדכונים (חלון קופץ) ----------
+   - מופיע רק כשמוגדרת כתובת קליטה (data-endpoint בטופס), או בתצוגה מקדימה עם ?popup=preview
+   - מופיע אחרי כ-15 שניות או גלילה של כשליש מהעמוד, ולא מציק: סגירה נזכרת ל-30 יום
+   - נגיש: פוקוס לתוך החלון, Escape סוגר, מקלדת וקורא מסך נתמכים
+   - אין כאן שום מפתח או סיסמה. הכתובת הציבורית של טופס ההרשמה היא הכל. */
 (function () {
+  'use strict';
   var pop = document.getElementById('site-popup');
   if (!pop) return;
-  var KEY = 'tzipi-popup-seen';
-  try { if (sessionStorage.getItem(KEY)) return; } catch (e) { /* בלי אחסון, יוצג שוב בטעינה הבאה */ }
-  var opener = null;
-  var focusables = function () { return pop.querySelectorAll('a[href], button:not([disabled])'); };
+  var form = document.getElementById('signup-form');
+  var msg = document.getElementById('signup-msg');
+  var formView = pop.querySelector('.popup-form-view');
+  var doneView = pop.querySelector('.popup-done-view');
+  var endpoint = form ? (form.getAttribute('data-endpoint') || '') : '';
+  var preview = /[?&]popup=preview/.test(location.search);
+  if (!endpoint && !preview) return;
+
+  var DISMISS = 'tzipi-popup-dismissed', JOINED = 'tzipi-signup-done', DAYS = 30;
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* בלי אחסון, בסדר */ } }
+  if (!preview) {
+    if (get(JOINED)) return;
+    var t = parseInt(get(DISMISS) || '0', 10);
+    if (t && Date.now() - t < DAYS * 864e5) return;
+  }
+
+  var opener = null, shown = false;
+  var focusables = function () { return pop.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])'); };
+  function visibleFocusables() {
+    return Array.prototype.filter.call(focusables(), function (el) { return !el.closest('[hidden]'); });
+  }
   function close() {
     pop.hidden = true;
     document.body.classList.remove('popup-open');
     document.removeEventListener('keydown', onKey);
-    try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* בסדר */ }
+    if (!get(JOINED)) set(DISMISS, String(Date.now()));
     if (opener && opener.focus) opener.focus();
   }
   function onKey(e) {
     if (e.key === 'Escape') { e.preventDefault(); close(); return; }
     if (e.key !== 'Tab') return;
-    var f = focusables(); if (!f.length) return;
+    var f = visibleFocusables(); if (!f.length) return;
     var first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
   function open() {
+    if (shown) return;
+    shown = true;
+    window.removeEventListener('scroll', onScroll);
     opener = document.activeElement;
     pop.hidden = false;
     document.body.classList.add('popup-open');
     document.addEventListener('keydown', onKey);
-    var f = focusables(); if (f.length) f[0].focus();
+    var inp = document.getElementById('signup-email');
+    if (inp) inp.focus();
+  }
+  function onScroll() {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    if (h > 0 && window.scrollY / h > 0.33) open();
   }
   pop.addEventListener('click', function (e) { if (e.target === pop || e.target.closest('[data-popup-close]')) close(); });
-  setTimeout(open, 4000);
+
+  function say(text, bad) { msg.textContent = text; msg.classList.toggle('bad', !!bad); }
+  function done() {
+    set(JOINED, '1');
+    formView.hidden = true; doneView.hidden = false;
+    var h = document.getElementById('popup-done-title'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); }
+  }
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = form.elements.email, ok = form.elements.consent;
+      var first = form.elements.first_name, last = form.elements.last_name, phone = form.elements.phone;
+      say('');
+      if (!first.value.trim() || !last.value.trim()) { say(form.getAttribute('data-msg-name'), true); (first.value.trim() ? last : first).focus(); return; }
+      if (!email.value || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) {
+        say(form.getAttribute('data-msg-email'), true); email.focus(); return;
+      }
+      var digits = phone.value.replace(/\D/g, '');
+      if (phone.value.trim() && (digits.length < 9 || digits.length > 15)) { say(form.getAttribute('data-msg-phone'), true); phone.focus(); return; }
+      if (!ok.checked) { say(form.getAttribute('data-msg-consent') || '', true); ok.focus(); return; }
+      if (!endpoint) { say(form.getAttribute('data-msg-soon'), false); return; }
+      var btn = form.querySelector('button[type="submit"]'); btn.disabled = true;
+      var fd = new FormData();
+      fd.append(form.getAttribute('data-email-field') || 'email', email.value.trim());
+      fd.append('first_name', first.value.trim());
+      fd.append('last_name', last.value.trim());
+      if (phone.value.trim()) { fd.append('phone', phone.value.trim()); }
+      fd.append('consent', 'yes');
+      fd.append('page_language', document.documentElement.lang || '');
+      fetch(endpoint, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
+        .then(function (r) { if (!r.ok) { throw new Error('bad'); } done(); })
+        .catch(function () { btn.disabled = false; say(form.getAttribute('data-msg-err'), true); });
+    });
+  }
+  if (preview) { setTimeout(open, 600); }
+  else { setTimeout(open, 15000); window.addEventListener('scroll', onScroll, { passive: true }); }
 })();

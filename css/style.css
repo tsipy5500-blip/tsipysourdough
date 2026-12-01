@@ -1,30 +1,42 @@
 /* ציפי מחמצת בדרך הטבע — עיצוב האתר
-   הערה: אין כאן תלות בשירותים חיצוניים. הגופנים הם גופני המערכת (מהירים ונגישים). */
+   הגופנים (Heebo ו-Frank Ruhl Libre, רישיון OFL חופשי) נטענים מתיקיית fonts באתר עצמו,
+   בלי שום שירות חיצוני. */
+
+@font-face {
+  font-family: "Heebo";
+  src: url("../fonts/heebo-var.woff") format("woff");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Frank Ruhl Libre";
+  src: url("../fonts/frank-ruhl-libre-var.woff") format("woff");
+  font-weight: 300 900; font-style: normal; font-display: swap;
+}
 
 :root {
-  /* צבעים (כל צמד טקסט/רקע נבדק בניגודיות 4.5:1 לפחות) */
-  --cream: #fbf7ef;
-  --linen: #f2e9d8;
-  --sand: #e4d4b8;
-  --sage: #7c9a7e;          /* קישוט בלבד */
-  --sage-pale: #dfe8da;
-  --sage-deep: #3e5c47;     /* כפתורים וכותרות משנה */
-  --sage-ink: #2f4a38;
-  --brown: #3f2e22;         /* טקסט ראשי */
-  --brown-soft: #66503f;    /* טקסט משני */
-  --teal: #148a66;          /* צבע הלוגו — קישוט */
-  --teal-ink: #0d5f46;      /* צבע הלוגו כטקסט/מסגרת */
-  --lime: #70b034;          /* קישוט בלבד */
-  --gold: #b8985a;          /* קישוט בלבד */
+  /* פלטה מצומצמת: לבן-שמנת, ירוק עמוק, וזהב עדין לפרטים קטנים בלבד.
+     כל צמד טקסט/רקע נבדק בניגודיות 4.5:1 לפחות */
+  --cream: #fcfbf8;         /* רקע ראשי */
+  --linen: #f4f1ea;         /* רקע משני עדין */
+  --sand: #e5e0d3;          /* קווים דקים */
+  --sage: #8aa08b;          /* קישוט בלבד */
+  --sage-pale: #eef2ec;
+  --sage-deep: #2d4a39;     /* כפתורים, סרטים וכותרות משנה */
+  --sage-ink: #223a2c;
+  --brown: #1f2924;         /* טקסט ראשי (פחם-ירקרק) */
+  --brown-soft: #55605a;    /* טקסט משני */
+  --teal: #2d4a39;          /* הוחלף לירוק הראשי כדי לצמצם גוונים */
+  --teal-ink: #223a2c;
+  --gold: #a68a52;          /* קישוט בלבד: קווים ופרטים קטנים */
   --white: #ffffff;
 
   --font-body: "Heebo", "Assistant", "Segoe UI", "Arial Hebrew", Arial, "Liberation Sans", "FreeSans", sans-serif;
   --font-head: "Frank Ruhl Libre", "David Libre", "Noto Serif Hebrew", "Times New Roman", "Liberation Serif", "FreeSerif", serif;
 
-  --radius-s: 14px;
-  --radius-m: 24px;
+  --radius-s: 6px;
+  --radius-m: 10px;
   --max: 1120px;
-  --gutter: clamp(16px, 4vw, 32px);
+  --gutter: clamp(18px, 4.5vw, 40px);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -39,15 +51,17 @@ body {
   color: var(--brown);
   font-family: var(--font-body);
   font-size: 1.0625rem;
-  line-height: 1.75;
+  font-weight: 350;
+  line-height: 1.85;
   overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
 }
 
 img { max-width: 100%; height: auto; display: block; }
-h1, h2, h3 { font-family: var(--font-head); line-height: 1.25; margin: 0 0 .5em; font-weight: 700; color: var(--brown); }
-h1 { font-size: clamp(2.1rem, 5.2vw, 3.6rem); letter-spacing: -.01em; }
-h2 { font-size: clamp(1.65rem, 3.4vw, 2.4rem); }
-h3 { font-size: 1.3rem; }
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.2; margin: 0 0 .55em; font-weight: 500; color: var(--brown); }
+h1 { font-size: clamp(2.3rem, 5.6vw, 4rem); letter-spacing: -.015em; }
+h2 { font-size: clamp(1.8rem, 3.6vw, 2.7rem); }
+h3 { font-size: 1.3rem; font-weight: 600; }
 p { margin: 0 0 1em; max-width: 62ch; }
 ul { padding-inline-start: 1.2em; }
 
@@ -70,15 +84,15 @@ a:hover { color: var(--sage-ink); text-decoration-thickness: 2.5px; }
 }
 
 .wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
-section { padding-block: clamp(3rem, 7vw, 5.5rem); }
+section { padding-block: clamp(3.75rem, 9vw, 7rem); }
 .tone-linen { background: var(--linen); }
 .tone-sage { background: var(--sage-pale); }
 
 /* ---------- כפתורים ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
-  min-height: 48px; padding: .7rem 1.6rem; border-radius: 999px;
-  font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+  min-height: 50px; padding: .7rem 2rem; border-radius: 4px; letter-spacing: .03em;
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
   border: 2px solid var(--sage-deep); background: var(--sage-deep); color: var(--white);
   transition: background-color .2s ease, color .2s ease;
 }
@@ -94,7 +108,7 @@ section { padding-block: clamp(3rem, 7vw, 5.5rem); }
 .btn-row { display: flex; flex-wrap: wrap; gap: .9rem; margin-block-start: 1.5rem; }
 
 /* ---------- כותרת עליונה ---------- */
-.utility { background: var(--linen); font-size: .9rem; }
+.utility { background: var(--cream); border-bottom: 1px solid var(--sand); font-size: .88rem; }
 .utility .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding-block: .35rem; }
 .utility p { margin: 0; max-width: none; color: var(--brown-soft); }
 .size-tools { display: inline-flex; align-items: center; gap: .35rem; }
@@ -104,21 +118,21 @@ section { padding-block: clamp(3rem, 7vw, 5.5rem); }
 }
 .size-tools button[aria-pressed="true"] { background: var(--brown); color: var(--white); border-color: var(--brown); }
 
-.site-header { background: var(--cream); border-bottom: 1px solid var(--sand); }
-.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .9rem; flex-wrap: wrap; }
+.site-header { background: var(--white); border-bottom: 1px solid var(--sand); }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.1rem; flex-wrap: wrap; }
 .brand { display: inline-flex; align-items: center; gap: .8rem; text-decoration: none; color: var(--brown); }
 .brand img { width: 58px; height: auto; }
-.brand span { font-family: var(--font-head); font-weight: 700; font-size: 1.35rem; line-height: 1.15; }
+.brand span { font-family: var(--font-head); font-weight: 600; font-size: 1.35rem; line-height: 1.15; }
 .brand small { display: block; font-family: var(--font-body); font-weight: 400; font-size: .85rem; color: var(--brown-soft); }
 
 .menu-toggle { display: none; }
 .main-nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: .25rem; flex-wrap: wrap; }
 .main-nav a {
-  display: inline-block; padding: .65rem .9rem; border-radius: 999px; text-decoration: none; color: var(--brown); font-weight: 500;
-  border-bottom: 3px solid transparent; border-radius: 0;
+  display: inline-block; padding: .65rem .9rem; text-decoration: none; color: var(--brown); font-weight: 400; letter-spacing: .02em;
+  border-bottom: 1px solid transparent; border-radius: 0;
 }
-.main-nav a:hover { color: var(--teal-ink); border-bottom-color: var(--sage); }
-.main-nav a[aria-current="page"] { font-weight: 700; border-bottom-color: var(--teal); color: var(--teal-ink); }
+.main-nav a:hover { color: var(--teal-ink); border-bottom-color: var(--gold); }
+.main-nav a[aria-current="page"] { font-weight: 600; border-bottom-color: var(--gold); color: var(--teal-ink); }
 
 @media (max-width: 880px) {
   .js .menu-toggle {
@@ -139,7 +153,7 @@ section { padding-block: clamp(3rem, 7vw, 5.5rem); }
 .arch {
   border-radius: 999px 999px var(--radius-m) var(--radius-m);
   overflow: hidden; background: var(--sand); aspect-ratio: 4 / 5; position: relative;
-  outline: 2px solid var(--gold); outline-offset: 10px;
+  outline: 1px solid var(--gold); outline-offset: 12px;
 }
 .arch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero-art { position: relative; padding: 12px; }
@@ -162,7 +176,8 @@ section { padding-block: clamp(3rem, 7vw, 5.5rem); }
 
 /* ---------- כרטיסי מוצר ---------- */
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.6rem; list-style: none; padding: 0; margin: 0; }
-.card { background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-m); overflow: hidden; display: flex; flex-direction: column; }
+.card { background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-s); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(31,41,36,.04); transition: box-shadow .3s ease, transform .3s ease; }
+.card:hover { box-shadow: 0 14px 34px rgba(31,41,36,.09); transform: translateY(-3px); }
 .card .media { aspect-ratio: 4 / 3; background: var(--sand); position: relative; overflow: hidden; }
 .card .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .card .body { padding: 1.3rem 1.4rem 1.6rem; display: flex; flex-direction: column; gap: .4rem; flex: 1; }
@@ -172,8 +187,8 @@ section { padding-block: clamp(3rem, 7vw, 5.5rem); }
 
 /* ---------- איך מזמינים ---------- */
 .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.4rem; counter-reset: step; }
-.steps li { counter-increment: step; padding: 1.3rem 1.3rem 1.5rem; background: var(--cream); border-radius: var(--radius-s); border-inline-start: 6px solid var(--teal); }
-.steps li::before { content: counter(step); display: block; font-family: var(--font-head); font-size: 2rem; font-weight: 700; color: var(--teal-ink); line-height: 1; margin-block-end: .5rem; }
+.steps li { counter-increment: step; padding: 1.5rem 1.4rem 1.6rem; background: var(--white); border-radius: var(--radius-s); border: 1px solid var(--sand); border-block-start: 2px solid var(--gold); }
+.steps li::before { content: counter(step); display: block; font-family: var(--font-head); font-size: 2.2rem; font-weight: 400; color: var(--gold); line-height: 1; margin-block-end: .6rem; }
 .steps strong { display: block; margin-block-end: .2rem; }
 .steps p { margin: 0; color: var(--brown-soft); }
 
@@ -222,7 +237,7 @@ section { padding-block: clamp(3rem, 7vw, 5.5rem); }
 }
 .price-list .name { font-weight: 500; }
 .price-list .name small { display: block; font-weight: 400; color: var(--brown-soft); font-size: .92rem; }
-.price { font-family: var(--font-head); font-weight: 700; font-size: 1.3rem; color: var(--sage-ink); white-space: nowrap; }
+.price { font-family: var(--font-head); font-weight: 600; font-size: 1.3rem; color: var(--sage-ink); white-space: nowrap; }
 @media (max-width: 560px) {
   .price-list li { grid-template-columns: 1fr auto; }
   .price-list li .btn { grid-column: 1 / -1; justify-self: start; }
@@ -249,7 +264,7 @@ details.original img { max-width: 420px; margin-block-start: 1rem; border-radius
 .placeholder-note { border: 2px dashed var(--gold); border-radius: var(--radius-s); padding: 1rem 1.3rem; background: var(--linen); }
 
 /* ---------- תחתית ---------- */
-.site-footer { background: var(--brown); color: var(--cream); padding-block: 3rem 2rem; }
+.site-footer { background: #1b2a21; color: var(--cream); padding-block: 4rem 2.2rem; }
 .site-footer a { color: var(--cream); }
 .site-footer a:hover { color: var(--white); }
 .site-footer :focus-visible { outline-color: var(--white); }
@@ -354,7 +369,7 @@ details.original img { max-width: 420px; margin-block-start: 1rem; border-radius
 .ticks li { position: relative; padding-inline-start: 1.7rem; }
 .ticks li::before { content: ""; position: absolute; inset-inline-start: 0; top: .55em; width: .8rem; height: .8rem; border-radius: 50%; background: var(--sage-deep); }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
-.chips span { background: var(--sage-pale); color: var(--sage-ink); padding: .25rem .8rem; border-radius: 999px; font-weight: 600; }
+.chips span { background: var(--sage-pale); color: var(--sage-ink); padding: .25rem .8rem; border-radius: 999px; font-weight: 500; }
 
 /* תמונות: זום עדין ללא קפיצה בפריסה */
 .photo img, .gallery img, .cards .media img { transition: transform .45s ease; }
@@ -448,3 +463,41 @@ body.popup-open { overflow: hidden; }
 .faq-item { background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-s); padding: 1.1rem 1.3rem; }
 .faq-item h3 { margin: 0 0 .4rem; font-size: 1.15rem; }
 .faq-item p { margin: 0; max-width: none; }
+
+/* ---------- טופס הרשמה בחלון הקופץ: בהיר ונקי ---------- */
+.popup { background: rgba(31, 41, 36, .5); backdrop-filter: blur(3px); }
+.popup-card { width: min(31rem, 100%); background: var(--white); border: 0; border-block-start: 3px solid var(--gold); border-radius: var(--radius-s); padding: 2.4rem 2rem 2rem; box-shadow: 0 30px 70px rgba(31, 41, 36, .28); }
+.popup-card h2 { font-size: clamp(1.6rem, 4vw, 2rem); }
+.popup-lead { color: var(--brown-soft); margin-block-end: 1.4rem !important; }
+.popup-x:hover { background: var(--linen); }
+.signup { display: grid; gap: .55rem; }
+.signup-label { font-weight: 600; font-size: .95rem; }
+.signup-input { width: 100%; min-height: 52px; padding: .6rem 1rem; font: inherit; color: var(--brown); background: var(--cream); border: 1px solid #b9b3a3; border-radius: 4px; }
+.signup-input:focus { border-color: var(--sage-deep); outline: 3px solid var(--sage-deep); outline-offset: 2px; background: var(--white); }
+.signup-consent { display: flex; gap: .7rem; align-items: flex-start; margin-block-start: .5rem; font-size: .9rem; color: var(--brown-soft); line-height: 1.6; }
+.signup-consent input { flex: none; width: 22px; height: 22px; margin-block-start: .15rem; accent-color: var(--sage-deep); }
+.signup-msg { min-height: 1.4em; margin: .2rem 0 0 !important; font-size: .92rem; color: var(--sage-ink); }
+.signup-msg.bad { color: #9b2c2c; font-weight: 600; }
+.popup-card .btn-row { margin-block-start: .6rem; }
+.popup-done-view[hidden], .popup-form-view[hidden] { display: none; }
+@media (max-width: 480px) { .popup { align-items: end; padding: 0; } .popup-card { border-radius: 14px 14px 0 0; padding-block-end: 1.6rem; max-height: 92vh; } }
+
+/* ---------- רשתות חברתיות: סמלים קטנים ועדינים, פעם אחת בתחתית ---------- */
+.social { gap: .55rem; margin-block-start: 1.1rem; }
+.social a, .social.on-dark a {
+  width: 38px; height: 38px; min-height: 38px; padding: 0; justify-content: center;
+  background: transparent; color: var(--cream); border: 1px solid rgba(252, 251, 248, .38); border-radius: 50%;
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease;
+}
+.social a:hover, .social.on-dark a:hover { background: rgba(252, 251, 248, .12); border-color: var(--gold); color: #e6d3a8; transform: none; }
+.social .soc-name { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.social .soc-ico, .social .soc-ico[class] { width: 20px; height: 20px; border-radius: 0; background: none; }
+.social .soc-ico svg { width: 18px; height: 18px; filter: none; }
+.social .soc-ico svg path { fill: currentColor; }
+.social .soc-linkedin svg { width: 16px; height: 16px; }
+.site-footer a[href^="mailto"] span { overflow-wrap: anywhere; }
+@media (forced-colors: active) { .social a { border-color: ButtonText; } }
+.signup-row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.signup-row > div { display: grid; gap: .55rem; min-width: 0; }
+@media (max-width: 340px) { .signup-row { grid-template-columns: 1fr; } }
+.signup-card-scroll { overflow: auto; }
