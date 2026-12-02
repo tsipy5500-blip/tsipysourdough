@@ -31,7 +31,7 @@
   --white: #ffffff;
 
   --font-body: "Heebo", "Assistant", "Segoe UI", "Arial Hebrew", Arial, "Liberation Sans", "FreeSans", sans-serif;
-  --font-head: "Frank Ruhl Libre", "David Libre", "Noto Serif Hebrew", "Times New Roman", "Liberation Serif", "FreeSerif", serif;
+  --font-head: "Heebo", "Assistant", "Segoe UI", "Arial Hebrew", Arial, "Liberation Sans", "FreeSans", sans-serif;
 
   --radius-s: 6px;
   --radius-m: 10px;
@@ -58,10 +58,10 @@ body {
 }
 
 img { max-width: 100%; height: auto; display: block; }
-h1, h2, h3 { font-family: var(--font-head); line-height: 1.2; margin: 0 0 .55em; font-weight: 500; color: var(--brown); }
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.2; margin: 0 0 .55em; font-weight: 300; color: var(--brown); letter-spacing: .005em; }
 h1 { font-size: clamp(2.3rem, 5.6vw, 4rem); letter-spacing: -.015em; }
 h2 { font-size: clamp(1.8rem, 3.6vw, 2.7rem); }
-h3 { font-size: 1.3rem; font-weight: 600; }
+h3 { font-size: 1.3rem; font-weight: 400; }
 p { margin: 0 0 1em; max-width: 62ch; }
 ul { padding-inline-start: 1.2em; }
 
@@ -329,7 +329,7 @@ details.original img { max-width: 420px; margin-block-start: 1rem; border-radius
 
 /* קרוסלה */
 .carousel { position: relative; }
-.car-track { display: flex; gap: 1rem; list-style: none; margin: 0; padding: .4rem .2rem 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.car-track { display: flex; gap: 1rem; list-style: none; margin: 0; padding: .4rem .2rem 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .car-track > li { flex: 0 0 auto; scroll-snap-align: center; margin: 0; }
 .car-track figure { margin: 0; }
 .car-track img { display: block; width: auto; max-width: none; border-radius: var(--radius-s); transition: transform .3s ease; }
@@ -642,3 +642,65 @@ body.search-open-body .to-top { display: none; }
 /* ---------- תמונות מוצרים ---------- */
 .prod-img { aspect-ratio: 1 / 1; }
 .prod-note { margin: 0 0 .8rem; font-size: .93rem; line-height: 1.5; color: var(--brown-soft); }
+
+
+/* ================= עדכונים: דצמבר 2026 ================= */
+
+/* תפריט עליון דביק: נשאר מול העיניים בזמן גלילה */
+@media (min-width: 881px) {
+  .site-header { position: sticky; top: 0; z-index: 120; box-shadow: 0 1px 0 var(--sand); }
+  html { scroll-padding-top: 6.5rem; }
+}
+
+/* קרוסלות: בלי פס גלילה גלוי, וחיצים בסדר הנכון (חץ שמאלי בשמאל, ימני בימין) */
+.car-track::-webkit-scrollbar { display: none; }
+.car-btn { direction: ltr; unicode-bidi: isolate; }
+
+/* כרטיסי "מה כותבות המשתתפות": עלייה רכה בריחוף */
+.quote { transition: transform .35s cubic-bezier(.22, .61, .36, 1), box-shadow .35s ease, border-color .35s ease; }
+.quote:hover, .quote:focus-within { transform: translateY(-6px); box-shadow: 0 16px 34px rgba(31, 41, 36, .12); border-color: var(--sage); }
+@media (prefers-reduced-motion: reduce) { .quote { transition: none; } .quote:hover, .quote:focus-within { transform: none; } }
+html.a11y-nomotion .quote { transition: none; }
+html.a11y-nomotion .quote:hover, html.a11y-nomotion .quote:focus-within { transform: none; }
+
+/* שאלות נפוצות: אקורדיון ממורכז */
+.faq { margin-inline: auto; }
+.faq-item { padding: 0; transition: border-color .25s ease, box-shadow .25s ease; }
+.faq-item[open] { border-color: var(--sage); box-shadow: 0 8px 22px rgba(31, 41, 36, .07); }
+.faq-item summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 56px; padding: .9rem 1.3rem; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary h3 { margin: 0; font-size: 1.15rem; }
+.faq-item summary::after { content: "+"; flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--sage); border-radius: 50%; color: var(--sage-ink); font-size: 1.3rem; line-height: 1; transition: transform .3s ease, background-color .2s ease; }
+.faq-item summary:hover::after { background: var(--sage-pale); }
+.faq-item[open] summary::after { content: "\2212"; transform: rotate(180deg); }
+.faq-item .faq-answer { padding: 0 1.3rem 1.2rem; }
+.faq-item .faq-answer p { margin: 0; max-width: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .faq-item[open] .faq-answer { animation: faq-in .35s ease-out; }
+  @keyframes faq-in { from { opacity: 0; transform: translateY(-6px); } }
+}
+html.a11y-nomotion .faq-item .faq-answer { animation: none; }
+
+/* תחתית: שלוש עמודות שוות, ושורת זכויות יוצרים אחת וממורכזת */
+.footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
+.site-footer .legal { max-width: none; text-align: center; }
+@media (max-width: 760px) { .footer-grid { grid-template-columns: 1fr; } }
+
+/* גלריה: הגדלת תמונה בחלון מעומעם */
+.lb { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 1rem; background: rgba(20, 28, 23, .88); }
+.lb[hidden] { display: none; }
+.lb figure { margin: 0; max-width: min(96vw, 1100px); display: grid; gap: .7rem; justify-items: center; }
+.lb img { max-width: 100%; max-height: 82vh; max-height: 82dvh; width: auto; height: auto; border-radius: var(--radius-s); background: var(--linen); box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.lb figcaption { color: var(--cream); font-size: .95rem; text-align: center; max-width: 60ch; }
+.lb-btn { position: absolute; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid rgba(252, 251, 248, .7); background: rgba(20, 28, 23, .55); color: var(--cream); font-size: 1.7rem; line-height: 1; cursor: pointer; direction: ltr; unicode-bidi: isolate; transition: background-color .2s ease; }
+.lb-btn:hover { background: rgba(252, 251, 248, .18); }
+.lb-btn:focus-visible { outline-color: var(--white); }
+.lb-close { inset-block-start: 14px; right: 14px; }
+.lb-prev { left: 14px; inset-block-start: 50%; transform: translateY(-50%); }
+.lb-next { right: 14px; inset-block-start: 50%; transform: translateY(-50%); }
+html[dir="rtl"] .lb-prev { left: auto; right: 14px; }
+html[dir="rtl"] .lb-next { right: auto; left: 14px; }
+@media (max-width: 600px) { .lb-prev, .lb-next { inset-block-start: auto; inset-block-end: 14px; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .lb img { animation: lb-in .25s ease-out; } @keyframes lb-in { from { opacity: 0; transform: scale(.97); } } }
+html.a11y-nomotion .lb img { animation: none; }
+.gallery a { cursor: zoom-in; }

@@ -449,3 +449,86 @@
     }
   });
 })();
+
+/* ---------- גלריה: הגדלת תמונה בחלון מעומעם (לייטבוקס) ---------- */
+(function () {
+  'use strict';
+  var links = Array.prototype.slice.call(document.querySelectorAll('.gallery a[href]'));
+  if (!links.length) { return; }
+  var lang = (document.documentElement.getAttribute('lang') || 'he').slice(0, 2);
+  var rtl = (document.documentElement.getAttribute('dir') || 'ltr') === 'rtl';
+  var T = {
+    he: { dlg: 'תמונה מוגדלת', close: 'סגירה', prev: 'התמונה הקודמת', next: 'התמונה הבאה' },
+    en: { dlg: 'Enlarged photo', close: 'Close', prev: 'Previous photo', next: 'Next photo' },
+    fr: { dlg: 'Photo agrandie', close: 'Fermer', prev: 'Photo précédente', next: 'Photo suivante' },
+    es: { dlg: 'Foto ampliada', close: 'Cerrar', prev: 'Foto anterior', next: 'Foto siguiente' }
+  };
+  var t = T[lang] || T.en;
+
+  var box = document.createElement('div');
+  box.className = 'lb';
+  box.hidden = true;
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', t.dlg);
+  box.innerHTML = '<button type="button" class="lb-btn lb-close" aria-label="' + t.close + '">×</button>' +
+    '<button type="button" class="lb-btn lb-prev" aria-label="' + t.prev + '">' + (rtl ? '›' : '‹') + '</button>' +
+    '<figure><img alt=""><figcaption></figcaption></figure>' +
+    '<button type="button" class="lb-btn lb-next" aria-label="' + t.next + '">' + (rtl ? '‹' : '›') + '</button>';
+  document.body.appendChild(box);
+
+  var img = box.querySelector('img');
+  var cap = box.querySelector('figcaption');
+  var closeBtn = box.querySelector('.lb-close');
+  var current = -1, lastFocus = null;
+
+  function show(i) {
+    current = (i + links.length) % links.length;
+    var a = links[current];
+    var thumb = a.querySelector('img');
+    var alt = thumb ? thumb.getAttribute('alt') || '' : '';
+    img.src = a.getAttribute('href');
+    img.alt = alt;
+    cap.textContent = alt;
+  }
+  function open(i) {
+    lastFocus = document.activeElement;
+    show(i);
+    box.hidden = false;
+    document.body.classList.add('popup-open');
+    closeBtn.focus();
+  }
+  function close() {
+    box.hidden = true;
+    img.removeAttribute('src');
+    document.body.classList.remove('popup-open');
+    if (lastFocus && lastFocus.focus) { lastFocus.focus(); }
+  }
+
+  links.forEach(function (a, i) {
+    a.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) { return; }
+      e.preventDefault();
+      open(i);
+    });
+  });
+  box.addEventListener('click', function (e) {
+    if (e.target === box) { close(); }
+  });
+  closeBtn.addEventListener('click', close);
+  /* בעברית "קודם" נמצא מימין, ובשפות משמאל לימין משמאל */
+  box.querySelector('.lb-prev').addEventListener('click', function () { show(current - 1); });
+  box.querySelector('.lb-next').addEventListener('click', function () { show(current + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (box.hidden) { return; }
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'ArrowLeft') { show(current + (rtl ? 1 : -1)); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { show(current + (rtl ? -1 : 1)); e.preventDefault(); }
+    if (e.key === 'Tab') {
+      var f = box.querySelectorAll('button');
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+      else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+    }
+  });
+})();
