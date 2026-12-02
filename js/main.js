@@ -473,12 +473,11 @@
   box.setAttribute('aria-label', t.dlg);
   box.innerHTML = '<button type="button" class="lb-btn lb-close" aria-label="' + t.close + '">×</button>' +
     '<button type="button" class="lb-btn lb-prev" aria-label="' + t.prev + '">' + (rtl ? '›' : '‹') + '</button>' +
-    '<figure><img alt=""><figcaption></figcaption></figure>' +
+    '<figure><img alt=""></figure>' +
     '<button type="button" class="lb-btn lb-next" aria-label="' + t.next + '">' + (rtl ? '‹' : '›') + '</button>';
   document.body.appendChild(box);
 
   var img = box.querySelector('img');
-  var cap = box.querySelector('figcaption');
   var closeBtn = box.querySelector('.lb-close');
   var current = -1, lastFocus = null;
 
@@ -489,7 +488,6 @@
     var alt = thumb ? thumb.getAttribute('alt') || '' : '';
     img.src = a.getAttribute('href');
     img.alt = alt;
-    cap.textContent = alt;
   }
   function open(i) {
     lastFocus = document.activeElement;
