@@ -704,3 +704,18 @@ html[dir="rtl"] .lb-next { right: auto; left: 14px; }
 @media (prefers-reduced-motion: no-preference) { .lb img { animation: lb-in .25s ease-out; } @keyframes lb-in { from { opacity: 0; transform: scale(.97); } } }
 html.a11y-nomotion .lb img { animation: none; }
 .gallery a { cursor: zoom-in; }
+
+/* תפריט עליון דביק גם בנייד: שורה אחת קומפקטית */
+@media (max-width: 880px) {
+  .site-header { position: sticky; top: 0; z-index: 120; box-shadow: 0 1px 0 var(--sand); }
+  html { scroll-padding-top: 5rem; }
+  .site-header .wrap { flex-wrap: wrap; gap: .5rem; padding-block: .55rem; }
+  .brand { gap: .5rem; min-width: 0; flex: 1 1 0; }
+  .brand span { line-height: 1.1; }
+  .brand img { width: 40px; }
+  .brand span { font-size: 1.02rem; }
+  .brand small { display: none; }
+  .js .menu-toggle { min-height: 40px; padding: .3rem .85rem; border-width: 1.5px; font-size: .95rem; }
+  .search-open { width: 40px; height: 40px; }
+  .js .main-nav.open { max-height: calc(100vh - 70px); max-height: calc(100dvh - 70px); overflow-y: auto; }
+}
