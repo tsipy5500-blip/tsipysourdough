@@ -536,7 +536,7 @@ body.popup-open { overflow: hidden; }
 .lang-btn::after { content: ""; width: 7px; height: 7px; border-right: 1.2px solid currentColor; border-bottom: 1.2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s ease; }
 .lang-btn[aria-expanded="true"]::after { transform: rotate(-135deg) translateY(-1px); }
 .lang-btn:hover { border-bottom-color: var(--gold); }
-.lang-menu .lang-switch { position: absolute; z-index: 60; inset-block-start: 100%; inset-inline-start: 0; flex-direction: column; min-width: 9rem; padding: .35rem; background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-s); box-shadow: 0 14px 34px rgba(31, 41, 36, .12); }
+.lang-menu .lang-switch { position: absolute; z-index: 99999999; inset-block-start: 100%; inset-inline-start: 0; flex-direction: column; min-width: 9rem; padding: .35rem; background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-s); box-shadow: 0 14px 34px rgba(31, 41, 36, .12); }
 .lang-menu .lang-switch[hidden] { display: none; }
 .lang-menu .lang-switch li + li::before { content: none; }
 .lang-menu .lang-switch a { width: 100%; padding: .35rem .8rem; border-bottom: 0; border-radius: 4px; }
